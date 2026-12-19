@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -91,20 +92,26 @@ fun ListEditorItemRow(
         }
     }
 
+    // Align every control to the first line, even when the font scales or the text wraps.
+    val body = MaterialTheme.typography.bodyLarge
+    val firstLineHeight = with(LocalDensity.current) { body.lineHeight.roundToPx() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester)
-            .padding(start = if (indent == 1) AppTheme.spacing.listIndent else 0.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(
+                start = if (indent == 1) AppTheme.spacing.listIndent else 0.dp,
+                end = AppTheme.spacing.related,
+            ),
     ) {
+        val control = Modifier.alignBy { it.measuredHeight / 2 }
         Icon(
             imageVector = Icons.Filled.DragIndicator,
             contentDescription = "Reorder",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = dragHandleModifier.padding(horizontal = AppTheme.spacing.related, vertical = AppTheme.spacing.rowInset),
+            modifier = dragHandleModifier.then(control).padding(horizontal = AppTheme.spacing.related, vertical = AppTheme.spacing.rowInset),
         )
-        if (showCompletion) IconButton(onClick = onToggleComplete) {
+        if (showCompletion) IconButton(onClick = onToggleComplete, modifier = control) {
             Icon(
                 imageVector = if (completed) completedIcon else Icons.Outlined.CheckBoxOutlineBlank,
                 contentDescription = if (completed) "Mark not done" else "Mark done",
@@ -119,7 +126,7 @@ fun ListEditorItemRow(
         BasicTextField(
             value = buffer,
             onValueChange = { buffer = it; onTextChange(it) },
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
+            textStyle = body.copy(
                 color = if (completed) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
@@ -132,6 +139,8 @@ fun ListEditorItemRow(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier
                 .weight(1f)
+                .alignBy { firstLineHeight / 2 }
+                .padding(bottom = AppTheme.spacing.rowInset)
                 // Named only while empty; a description would replace typed text for TalkBack.
                 .semantics { if (buffer.isEmpty()) contentDescription = "List Item" }
                 .focusRequester(focusRequester)
@@ -141,10 +150,10 @@ fun ListEditorItemRow(
                 },
         )
         if (isEditing) {
-            if (allowSubItems) IconButton(onClick = onAddSubItem) {
+            if (allowSubItems) IconButton(onClick = onAddSubItem, modifier = control) {
                 Icon(Icons.Filled.Add, contentDescription = "Add sub-item")
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDelete, modifier = control) {
                 Icon(Icons.Filled.Close, contentDescription = "Delete item")
             }
         }
