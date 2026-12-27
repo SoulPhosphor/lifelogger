@@ -377,7 +377,7 @@ fun DailyListEditorScreen(
     }
 
     if (showExport) {
-        val matches = range.items(rows.filter { it.text.isNotBlank() }) { it.indent }.size
+        val matches = range.listRows(rows, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
             enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),
             header = { ExportRangeRow(range, "Items", matches) { range = it } },

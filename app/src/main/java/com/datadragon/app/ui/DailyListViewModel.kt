@@ -519,8 +519,9 @@ class DailyListViewModel(
     /** Build the export bytes for the saved card being edited, or null if none. */
     suspend fun buildExport(format: DailyTaskExportFormat, range: ExportRange = ExportRange()): ExportContent? {
         val card = _editorCard.value ?: return null
-        val items = db.dailyListDao().getItemsOnce(card.id).filter { it.text.isNotBlank() }
-        return DailyTaskExport.of(format, card, range.items(items) { it.indent })
+        val items = db.dailyListDao().getItemsOnce(card.id)
+        val selected = range.listRows(items, { it.text }, { it.indent }) { it.copy(indent = 0) }
+        return DailyTaskExport.of(format, card, selected)
     }
 
     private suspend fun maybeRunAutomaticRenewal(card: DailyList) {

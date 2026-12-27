@@ -460,7 +460,7 @@ fun ChecklistScreen(
     }
 
     if (showFormatChooser) {
-        val matches = range.items(items.filter { it.text.isNotBlank() }) { it.indent }.size
+        val matches = range.listRows(items, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
             partial = matches < items.count { it.text.isNotBlank() },
             enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),

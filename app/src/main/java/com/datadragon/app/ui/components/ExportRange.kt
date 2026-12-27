@@ -31,6 +31,20 @@ data class ExportRange(
 
     fun includes(day: LocalDate?) = day != null && from != null && to != null && day >= from && day <= to
 
+    // Split on original boundaries before dropping blanks. Promote the first
+    // surviving child of a cleared parent so the group remains restorable.
+    fun <T> listRows(rows: List<T>, text: (T) -> String, indent: (T) -> Int, promote: (T) -> T): List<T> {
+        val normalized = mutableListOf<T>()
+        var needsParent = true
+        for (row in rows) {
+            if (indent(row) == 0) needsParent = true
+            if (text(row).isBlank()) continue
+            normalized += if (needsParent && indent(row) != 0) promote(row) else row
+            needsParent = false
+        }
+        return items(normalized, indent)
+    }
+
     // A parent and its indented children are one selectable unit.
     fun <T> items(rows: List<T>, indent: (T) -> Int): List<T> {
         if (choice == RangeChoice.All) return rows

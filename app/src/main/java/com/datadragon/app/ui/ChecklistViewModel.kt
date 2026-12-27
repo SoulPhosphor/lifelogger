@@ -130,7 +130,9 @@ open class ChecklistViewModel @JvmOverloads constructor(app: Application, privat
             return LuckyListExport.build(list, range.items(db.luckyListDao().getItemsOnce(id).filter { range == ExportRange() || it.text.isNotBlank() }) { 0 }, format)
         }
         val checklist = store.getChecklist(id) ?: return null
-        val items = range.items(store.getItemsOnce(id).filter { range == ExportRange() || it.text.isNotBlank() }) { it.indent }
+        val stored = store.getItemsOnce(id)
+        val items = if (range.choice == com.datadragon.app.ui.components.RangeChoice.All) stored
+            else range.listRows(stored, { it.text }, { it.indent }) { it.copy(indent = 0) }
         return when (format) {
             ChecklistExportFormat.MARKDOWN -> ChecklistExport.markdown(checklist, items)
             ChecklistExportFormat.JSON -> ChecklistExport.json(checklist, items)

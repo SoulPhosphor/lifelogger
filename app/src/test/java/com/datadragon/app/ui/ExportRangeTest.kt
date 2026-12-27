@@ -17,6 +17,14 @@ class ExportRangeTest {
         assertFalse(range.copy(to = day.minusDays(1)).valid)
     }
 
+    @Test fun clearedParentKeepsItsOwnGroupAndExportsARoot() {
+        val rows = listOf("A", "", " child", " sibling")
+        fun pick(choice: RangeChoice) = ExportRange(choice, "1").listRows(
+            rows, { it }, { if (it.startsWith(" ")) 1 else 0 }, { it.trim() })
+        assertEquals(listOf("A"), pick(RangeChoice.First))
+        assertEquals(listOf("child", " sibling"), pick(RangeChoice.Last))
+    }
+
     @Test fun childrenStayWithParentsInBothDirections() {
         val rows = listOf("A", " a", "B", "C", " c")
         fun pick(choice: RangeChoice, n: String) =
