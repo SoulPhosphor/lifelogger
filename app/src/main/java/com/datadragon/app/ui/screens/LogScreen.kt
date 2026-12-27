@@ -1,5 +1,8 @@
 package com.datadragon.app.ui.screens
 
+import com.datadragon.app.ui.components.ExportRange
+import com.datadragon.app.ui.components.ExportRangeRow
+import com.datadragon.app.ui.components.RangeChoice
 import com.datadragon.app.data.CardCopyText
 import com.datadragon.app.ui.components.rememberCopyText
 import com.datadragon.app.ui.CardSelection
@@ -119,6 +122,7 @@ fun LogScreen(
     val automaticTimestamping = template?.automaticTimestamping ?: false
 
     var confirmDeleteLog by remember { mutableStateOf(false) }
+    var range by remember { mutableStateOf(ExportRange()) }
     var showFormatChooser by remember { mutableStateOf(false) }
     var entryToDelete by remember { mutableStateOf<LogEntry?>(null) }
     var gearMenuOpen by remember { mutableStateOf(false) }
@@ -252,7 +256,7 @@ fun LogScreen(
                                     onClick = {
                                         gearMenuOpen = false
                                         exportSelection = false
-                                        showFormatChooser = true
+                                        range = ExportRange(); showFormatChooser = true
                                     },
                                 )
                                 // Toggle follow-up notes on/off (a check marks "on").
@@ -323,7 +327,7 @@ fun LogScreen(
                         template?.let { copySelection(CardSelection.formCopyText(it, fields, selectedEntries, notesByEntry)) }
                     },
                     onDelete = { confirmDeleteSelected = true },
-                    onExport = { exportSelection = true; showFormatChooser = true },
+                    onExport = { exportSelection = true; range = ExportRange(); showFormatChooser = true },
                     onSelectAll = { selectedIds = selectedIdSet + visibleEntries.map { it.id } },
                     onDeselectAll = { selectedIds = emptySet() },
                     onSelectNewest = { selectCountNewest = true },
@@ -397,12 +401,27 @@ fun LogScreen(
         val current = template
         // Exporting the selection carries only the selected entries and their own
         // Follow-Up Notes; otherwise the whole form, as before.
-        val exportEntries = if (exportSelection) selectedEntries else entries
-        val exportNotes = if (exportSelection) CardSelection.notesFor(notesByEntry, selectedIdSet) else notesByEntry
+        val pool = if (exportSelection) selectedEntries else entries
+        val exportEntries = when (range.choice) {
+            RangeChoice.Between -> {
+                val field = com.datadragon.app.ui.defaultSortField(fields, current)
+                pool.filter { range.includes(com.datadragon.app.ui.entrySortTime(it, field)?.toLocalDate()) }
+            }
+            RangeChoice.Newest, RangeChoice.Oldest -> {
+                val ids = CardSelection.formPick(pool, fields, current, range.count, range.choice == RangeChoice.Newest)
+                pool.filter { it.id in ids }
+            }
+            else -> pool
+        }
+        val exportIds = exportEntries.map { it.id }.toSet()
+        val exportNotes = CardSelection.notesFor(notesByEntry, exportIds)
         ExportFormatDialog(
+            partial = exportEntries.size < entries.size,
             thing = "Form",
             onDismiss = { showFormatChooser = false },
+            enabled = range.valid && (range.choice == RangeChoice.All || exportEntries.isNotEmpty()),
             header = {
+                ExportRangeRow(range, "Entries", exportEntries.size) { range = it }
                 // Only meaningful when this log actually has follow-up notes.
                 if (exportNotes.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

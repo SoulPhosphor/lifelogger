@@ -1,5 +1,6 @@
 package com.datadragon.app.ui
 
+import com.datadragon.app.ui.components.ExportRange
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -516,10 +517,10 @@ class DailyListViewModel(
     }
 
     /** Build the export bytes for the saved card being edited, or null if none. */
-    suspend fun buildExport(format: DailyTaskExportFormat): ExportContent? {
+    suspend fun buildExport(format: DailyTaskExportFormat, range: ExportRange = ExportRange()): ExportContent? {
         val card = _editorCard.value ?: return null
         val items = db.dailyListDao().getItemsOnce(card.id).filter { it.text.isNotBlank() }
-        return DailyTaskExport.of(format, card, items)
+        return DailyTaskExport.of(format, card, range.items(items) { it.indent })
     }
 
     private suspend fun maybeRunAutomaticRenewal(card: DailyList) {

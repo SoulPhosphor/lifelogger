@@ -1,5 +1,8 @@
 package com.datadragon.app.ui.screens
 
+import com.datadragon.app.ui.components.ExportRange
+import com.datadragon.app.ui.components.ExportRangeRow
+import com.datadragon.app.ui.components.RangeChoice
 import com.datadragon.app.data.CardCopyText
 import com.datadragon.app.ui.components.rememberCopyText
 import com.datadragon.app.ui.CardSelection
@@ -176,11 +179,9 @@ fun ClickerLogScreen(
 
     // Export, the same flow as Forms: the shared format dialog, then the system
     // "Save to…" sheet. The checkbox chooses whether Follow-Up Notes go along.
+    var range by remember { mutableStateOf(ExportRange()) }
     var showFormatChooser by remember { mutableStateOf(false) }
     var includeFollowUps by remember { mutableStateOf(true) }
-    val hasFollowUps = cards.filter { !exportSelection || it.id in selectedIdSet }.any {
-        !ClickerValues.decode(it.valuesJson)[ClickerValues.FOLLOW_UP_KEY].isNullOrBlank()
-    }
     var pendingExport by remember { mutableStateOf<ExportContent?>(null) }
     val saveDocument = rememberLauncherForActivityResult(
         SaveExportDocument(),
@@ -249,7 +250,7 @@ fun ClickerLogScreen(
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Export") },
-                                    onClick = { cogMenuOpen = false; exportSelection = false; showFormatChooser = true },
+                                    onClick = { cogMenuOpen = false; exportSelection = false; range = ExportRange(); showFormatChooser = true },
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Multiple Selection") },
@@ -301,7 +302,7 @@ fun ClickerLogScreen(
                         }
                     },
                     onDelete = { confirmDeleteSelected = true },
-                    onExport = { exportSelection = true; showFormatChooser = true },
+                    onExport = { exportSelection = true; range = ExportRange(); showFormatChooser = true },
                     onSelectAll = { selectedIds = selectedIdSet + cards.map { it.id } },
                     onDeselectAll = { selectedIds = emptySet() },
                     onSelectNewest = { selectCountNewest = true },
@@ -391,6 +392,19 @@ fun ClickerLogScreen(
     }
 
     if (showFormatChooser) {
+        val pool = if (exportSelection) cards.filter { it.id in selectedIdSet } else cards
+        val exportCards = when (range.choice) {
+            RangeChoice.Between -> pool.filter { range.includes(com.datadragon.app.data.ClickerCardOrder.sortTime(it).toLocalDate()) }
+            RangeChoice.Newest, RangeChoice.Oldest -> {
+                val ids = CardSelection.clickerPick(pool, range.count, range.choice == RangeChoice.Newest)
+                pool.filter { it.id in ids }
+            }
+            else -> pool
+        }
+        val exportIds = exportCards.map { it.id }.toSet()
+        val hasFollowUps = exportCards.any {
+            !ClickerValues.decode(it.valuesJson)[ClickerValues.FOLLOW_UP_KEY].isNullOrBlank()
+        }
         // Every format waits for queued card writes and builds from a fresh read,
         // so text typed on a card just before exporting is in the file. Follow-Up
         // Notes go along when the box is checked and some card has them.
@@ -400,7 +414,7 @@ fun ClickerLogScreen(
             scope.launch {
                 val (current, stored) = viewModel.exportSnapshot() ?: return@launch
                 // Exporting the selection carries only the selected cards.
-                val freshCards = if (exportSelection) stored.filter { it.id in selectedIdSet } else stored
+                val freshCards = stored.filter { it.id in exportIds }
                 val freshHasFollowUps = freshCards.any {
                     !ClickerValues.decode(it.valuesJson)[ClickerValues.FOLLOW_UP_KEY].isNullOrBlank()
                 }
@@ -408,9 +422,12 @@ fun ClickerLogScreen(
             }
         }
         ExportFormatDialog(
+            partial = exportCards.size < cards.size,
             thing = "Data",
             onDismiss = { showFormatChooser = false },
+            enabled = range.valid && (range.choice == RangeChoice.All || exportCards.isNotEmpty()),
             header = {
+                ExportRangeRow(range, "Cards", exportCards.size) { range = it }
                 // Only meaningful when a card actually has Follow-Up Notes.
                 if (hasFollowUps) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

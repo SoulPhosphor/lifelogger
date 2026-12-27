@@ -665,3 +665,14 @@ The look is in docs/UI_ELEMENTS.md, "Multiple Selection".
 - **Export** opens the usual export dialog with every format; the file holds
   only the selected cards (and only their Follow-Up Notes) under the usual
   file name.
+
+## Export ranges
+
+Every export opens on All within its original scope (including Multiple Selection).
+Forms and Data offer All, Newest, Oldest and Between using Multiple Selection
+timestamps. Between includes both dates with separate From and To pickers.
+Lists, Lucky Lists and the open Daily Task Log offer All, First and Last in
+list order. Count parents with their subitems as one unit and preview total
+rows exported. Numeric choices start blank. Disable formats for an invalid
+or empty custom range. All formats use the chosen subset. Show a replacement
+warning above partial restorable files. See STYLE.md for ExportRangeRow.

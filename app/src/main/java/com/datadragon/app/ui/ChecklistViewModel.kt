@@ -1,5 +1,6 @@
 package com.datadragon.app.ui
 
+import com.datadragon.app.ui.components.ExportRange
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -121,15 +122,15 @@ open class ChecklistViewModel @JvmOverloads constructor(app: Application, privat
      * flushed first, then the list is read back from the database, so the file
      * matches what's on screen.
      */
-    suspend fun buildExport(format: ChecklistExportFormat): ExportContent? {
+    suspend fun buildExport(format: ChecklistExportFormat, range: ExportRange = ExportRange()): ExportContent? {
         flushPending()
         val id = manager.persistedId() ?: return null
         if (lucky) {
             val list = db.luckyListDao().getList(id) ?: return null
-            return LuckyListExport.build(list, db.luckyListDao().getItemsOnce(id), format)
+            return LuckyListExport.build(list, range.items(db.luckyListDao().getItemsOnce(id).filter { range == ExportRange() || it.text.isNotBlank() }) { 0 }, format)
         }
         val checklist = store.getChecklist(id) ?: return null
-        val items = store.getItemsOnce(id)
+        val items = range.items(store.getItemsOnce(id).filter { range == ExportRange() || it.text.isNotBlank() }) { it.indent }
         return when (format) {
             ChecklistExportFormat.MARKDOWN -> ChecklistExport.markdown(checklist, items)
             ChecklistExportFormat.JSON -> ChecklistExport.json(checklist, items)
