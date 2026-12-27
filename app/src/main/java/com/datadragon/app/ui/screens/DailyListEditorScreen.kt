@@ -1,5 +1,8 @@
 package com.datadragon.app.ui.screens
 
+import com.datadragon.app.ui.components.ExportRange
+import com.datadragon.app.ui.components.ExportRangeRow
+import com.datadragon.app.ui.components.RangeChoice
 import com.datadragon.app.data.CardCopyText
 import com.datadragon.app.ui.components.rememberCopyText
 
@@ -130,6 +133,7 @@ fun DailyListEditorScreen(
     var showTodayTaken by remember { mutableStateOf(false) }
     var pastTakenDate by remember { mutableStateOf<LocalDate?>(null) }
     var showDelete by remember { mutableStateOf(false) }
+    var range by remember { mutableStateOf(ExportRange()) }
     var showExport by remember { mutableStateOf(false) }
 
     // Export: the user picks the destination via the system "Save to…" sheet.
@@ -152,9 +156,10 @@ fun DailyListEditorScreen(
         }
     }
     val startSave: (DailyTaskExportFormat) -> Unit = { format ->
+        val requestedRange = range
         showExport = false
         scope.launch {
-            val content = viewModel.buildExport(format)
+            val content = viewModel.buildExport(format, requestedRange)
             if (content != null) {
                 pendingExport = content
                 saveDocument.launch(content.suggestedName)
@@ -199,7 +204,7 @@ fun DailyListEditorScreen(
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Export") },
-                                    onClick = { menuOpen = false; showExport = true },
+                                    onClick = { menuOpen = false; range = ExportRange(); showExport = true },
                                 )
                                 DropdownMenuItem(
                                     text = { Text("Delete") },
@@ -372,7 +377,10 @@ fun DailyListEditorScreen(
     }
 
     if (showExport) {
+        val matches = range.listRows(rows, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
+            enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),
+            header = { ExportRangeRow(range, "Items", matches) { range = it } },
             thing = "Daily Task Log",
             onDismiss = { showExport = false },
             options = listOf(

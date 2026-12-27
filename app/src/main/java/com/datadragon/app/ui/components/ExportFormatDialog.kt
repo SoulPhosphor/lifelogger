@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import com.datadragon.app.ui.theme.AppTheme
 
 /**
@@ -40,6 +41,8 @@ fun ExportFormatDialog(
     thing: String,
     options: List<ExportFormatOption>,
     onDismiss: () -> Unit,
+    enabled: Boolean = true,
+    partial: Boolean = false,
     header: @Composable (() -> Unit)? = null,
 ) {
     AlertDialog(
@@ -54,11 +57,17 @@ fun ExportFormatDialog(
                 )
                 header?.invoke()
                 options.forEach { option ->
+                    if (partial && option.title == "Application Data (.json)") {
+                        Text("Restoring this partial file can replace the full log or list.",
+                            style = AppTheme.textStyles.dialogOptionSubtitle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Surface(
                         onClick = option.onClick,
+                        enabled = enabled,
                         shape = AppTheme.shapes.control,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else AppTheme.opacity.disabledContent),
                     ) {
                         Column(modifier = Modifier.padding(horizontal = AppTheme.spacing.screenInset, vertical = AppTheme.spacing.optionVerticalInset)) {
                             Text(

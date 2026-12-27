@@ -1,5 +1,8 @@
 package com.datadragon.app.ui.screens
 
+import com.datadragon.app.ui.components.ExportRange
+import com.datadragon.app.ui.components.ExportRangeRow
+import com.datadragon.app.ui.components.RangeChoice
 import com.datadragon.app.data.CardCopyText
 import com.datadragon.app.ui.components.NothingSavedDialog
 import com.datadragon.app.ui.components.rememberCopyText
@@ -123,6 +126,7 @@ fun ChecklistScreen(
     val context = LocalContext.current
     val exportScope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
+    var range by remember { mutableStateOf(ExportRange()) }
     var showFormatChooser by remember { mutableStateOf(false) }
     var showLuckySettings by rememberSaveable { mutableStateOf(false) }
     val exclusion by viewModel.exclusion.collectAsStateWithLifecycle()
@@ -158,9 +162,10 @@ fun ChecklistScreen(
         }
     }
     val startSave: (ChecklistExportFormat) -> Unit = { format ->
+        val requestedRange = range
         showFormatChooser = false
         exportScope.launch {
-            val content = viewModel.buildExport(format)
+            val content = viewModel.buildExport(format, requestedRange)
             if (content != null) {
                 pendingExport = content
                 saveDocument.launch(content.suggestedName)
@@ -317,7 +322,7 @@ fun ChecklistScreen(
                                     text = { Text("Export") },
                                     onClick = {
                                         menuOpen = false
-                                        showFormatChooser = true
+                                        range = ExportRange(); showFormatChooser = true
                                     },
                                 )
                                 DropdownMenuItem(
@@ -455,7 +460,11 @@ fun ChecklistScreen(
     }
 
     if (showFormatChooser) {
+        val matches = range.listRows(items, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
+            partial = matches < items.count { it.text.isNotBlank() },
+            enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),
+            header = { ExportRangeRow(range, "Items", matches) { range = it } },
             thing = if (lucky) "Lucky List" else "List",
             onDismiss = { showFormatChooser = false },
             options = listOf(

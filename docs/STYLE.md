@@ -446,3 +446,13 @@ centered at the bottom. The per-list settings cog precedes the editable title.
 Winner dialogs use the normal shared dialog title and the named `luckyWinner`
 text role, two sp larger than that title. Their actions are **Spin Again**, then
 **Okay**, in that owner-specified order. Both use the Primary popup role.
+
+## Compact export range row
+
+Use ExportRangeRow in the export header. Group Export with the stable-width
+AppDropdown. Keep the numeric AccessibleOutlinedTextField and unit together
+on the same line when space permits, wrapping the pair as one unit. Measure
+three digits in bodyLarge plus both fieldContentInsets. Use controlLabel,
+related spacing, dialogOptionSubtitle and onSurfaceVariant. Use AppButton
+and PopupButton for date controls and picker actions. Disabled format rows
+use disabledContent. All colors, corners and spacing follow the active theme.
