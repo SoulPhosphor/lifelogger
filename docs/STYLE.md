@@ -246,20 +246,10 @@ and not new phrasing for the formats it shares.
 - **Title:** the word "Export", then the word for what is being exported.
   Nothing else — no file name, no quotes. "Export List". "Export Form". A new
   exportable thing gets "Export <Thing>", simple and direct.
-- **One line under the title:** "Choose an export format".
-- **One row per format**, using the option pattern in §8 below.
-- **Shared formats keep their exact wording**, whatever is being exported.
-  `<thing>` in the `.json` subtitle is the same word used in the title, in
-  lowercase:
-
-  | Format | Title | Subtitle | Offered for |
-  | --- | --- | --- | --- |
-  | `.txt` | Text Document (.txt) | Simple plain text file. | Everything |
-  | `.md` | Markdown (.md) | Formatted text document. | Everything |
-  | `.pdf` | PDF Document (.pdf) | Printable document format. | Everything |
-  | `.csv` | Spreadsheet (.csv) | Table of entries for a spreadsheet app. | Forms, Data |
-  | `.json` | Application Data (.json) | Use this file to import or restore this `<thing>` later. | Everything |
-  | `.json` | Human Readable JSON (.json) | Clean data json with no app specific information. | Forms, Data, Lists, Lucky Lists |
+- **One row per format**, showing the format title without explanatory text.
+- **Shared format titles:** Text Document (.txt), Markdown (.md), PDF Document
+  (.pdf), Spreadsheet (.csv), Application Data (.json), and Human Readable
+  JSON (.json), where the relevant format is offered.
 
 - **Rows appear in that order**, always. Application Data (.json) is always
   last, except where Human Readable JSON (.json) is offered, where it sits directly below
@@ -270,9 +260,8 @@ and not new phrasing for the formats it shares.
   (Clicker) groupings do, so they offer it. "Not one of the usual formats" is
   **not** a reason to drop a row — if a thing can be exported as it, the row is
   there.
-- **Never reword a format to make it fit.** A format's title and subtitle are
-  fixed above, whatever is being exported.
-- **No paragraph at the bottom.** The subtitles are the whole explanation.
+- **Never reword a format to make it fit.** Format titles stay consistent.
+- **No hints or additional explanations** in the export dialog.
 - **The `.json` export is the re-import file.** It is a backup file holding
   exactly one item, so Restore Individual Item can read it back and work out the
   type on its own.
@@ -288,11 +277,8 @@ Used by the export dialogs; the pattern for any "pick one of these" list.
   No borders, no outlines, no dividers between rows.
 - **No press flash.** `Surface(onClick = …)` follows the app-wide rule in §4:
   touch draws nothing; only hardware-keyboard focus is highlighted.
-- **Two lines per option:** a title (`dialogOptionTitle`) and a one-line
-  subtitle saying what the option is (`dialogOptionSubtitle`, in
-  `onSurfaceVariant`).
-- **The subtitles are the explanation.** No paragraph of disclaimer text under
-  the list.
+- **Export options show a title only** (`dialogOptionTitle`). Other option
+  lists retain their existing approved text.
 - **Light spacing between rows** (4.dp) and light padding inside them
   (16.dp × 10.dp) — never hard dividers or thick outlines.
 
@@ -447,12 +433,15 @@ Winner dialogs use the normal shared dialog title and the named `luckyWinner`
 text role, two sp larger than that title. Their actions are **Spin Again**, then
 **Okay**, in that owner-specified order. Both use the Primary popup role.
 
-## Compact export range row
+## Export range controls
 
-Use ExportRangeRow in the export header. Group Export with the stable-width
-AppDropdown. Keep the numeric AccessibleOutlinedTextField and unit together
-on the same line when space permits, wrapping the pair as one unit. Measure
-three digits in bodyLarge plus both fieldContentInsets. Use controlLabel,
-related spacing, dialogOptionSubtitle and onSurfaceVariant. Use AppButton
-and PopupButton for date controls and picker actions. Disabled format rows
-use disabledContent. All colors, corners and spacing follow the active theme.
+Use the shared dropdown and numeric field styles in export dialogs. Place the
+Export label, dropdown and numeric field with its unit on one line when space
+permits. If they do not fit, keep the number and unit together on the next
+line. Date fields use their own labeled row. Do not display a count, hints, or
+warnings. Keep format choices at normal brightness; an incomplete range directs
+the user back to the missing control.
+
+Single-line numeric fields use the shared outlined-field component and the
+`numberFieldVerticalInset` theme token. Keep the visible outline compact while
+preserving a usable touch target and readable text.

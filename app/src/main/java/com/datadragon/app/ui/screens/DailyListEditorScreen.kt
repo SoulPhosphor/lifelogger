@@ -380,7 +380,7 @@ fun DailyListEditorScreen(
         val matches = range.listRows(rows, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
             enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),
-            header = { ExportRangeRow(range, "Items", matches) { range = it } },
+            header = { attempt -> ExportRangeRow(range, "Items", attempt) { range = it } },
             thing = "Daily Task Log",
             onDismiss = { showExport = false },
             options = listOf(

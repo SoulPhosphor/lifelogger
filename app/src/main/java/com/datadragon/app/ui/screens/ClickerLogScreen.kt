@@ -422,12 +422,11 @@ fun ClickerLogScreen(
             }
         }
         ExportFormatDialog(
-            partial = exportCards.size < cards.size,
             thing = "Data",
             onDismiss = { showFormatChooser = false },
             enabled = range.valid && (range.choice == RangeChoice.All || exportCards.isNotEmpty()),
-            header = {
-                ExportRangeRow(range, "Cards", exportCards.size) { range = it }
+            header = { attempt ->
+                ExportRangeRow(range, "Cards", attempt) { range = it }
                 // Only meaningful when a card actually has Follow-Up Notes.
                 if (hasFollowUps) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
