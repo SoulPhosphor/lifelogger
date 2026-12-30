@@ -41,6 +41,8 @@ data class AppSizes(
      * to fit its contents (the Comparison number boxes).
      */
     val fieldContentInset: Dp,
+    /** Vertical inset for compact, single-line numeric fields. */
+    val numberFieldVerticalInset: Dp,
     /** The narrowest a Comparison row's item drop-down may get before the row wraps to two lines. */
     val comparisonItemMinWidth: Dp,
     /** The visible box of a List Item Quantities row's check box (its tap area is the touch minimum). */
@@ -76,6 +78,7 @@ val DefaultAppSizes = AppSizes(
     numberWidth = 96.dp,
     clickerNumberWidth = 120.dp,
     fieldContentInset = 16.dp,
+    numberFieldVerticalInset = 8.dp,
     comparisonItemMinWidth = 128.dp,
     itemCheckBox = 24.dp,
     editorMinHeight = 96.dp,

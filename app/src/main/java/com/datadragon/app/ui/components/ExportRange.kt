@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -58,7 +60,18 @@ data class ExportRange(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExportRangeRow(range: ExportRange, unit: String, matches: Int, onChange: (ExportRange) -> Unit) {
+fun ExportRangeRow(range: ExportRange, unit: String, invalidAttempt: Int, onChange: (ExportRange) -> Unit) {
+    val countFocus = remember { FocusRequester() }
+    var requestedDate by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(invalidAttempt) {
+        if (invalidAttempt > 0) {
+            if (range.choice == RangeChoice.Between) {
+                requestedDate = if (range.from == null) "From" else "To"
+            } else if (range.choice != RangeChoice.All) {
+                countFocus.requestFocus()
+            }
+        }
+    }
     val options = if (unit == "Items") listOf(RangeChoice.All, RangeChoice.First, RangeChoice.Last)
         else listOf(RangeChoice.All, RangeChoice.Newest, RangeChoice.Oldest, RangeChoice.Between)
     val gap = AppTheme.spacing.related
@@ -76,7 +89,7 @@ fun ExportRangeRow(range: ExportRange, unit: String, matches: Int, onChange: (Ex
                     measurer.measure("000", style = style).size.width.toDp()
                 } + AppTheme.sizes.fieldContentInset * 2
                 AccessibleOutlinedTextField(range.input, { onChange(range.copy(input = it.filter(Char::isDigit))) },
-                    modifier = Modifier.width(width), singleLine = true, accessibleLabel = "Number of $unit",
+                    modifier = Modifier.width(width).focusRequester(countFocus), singleLine = true, accessibleLabel = "Number of $unit",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 Text(unit, style = AppTheme.textStyles.controlLabel)
             }
@@ -84,25 +97,19 @@ fun ExportRangeRow(range: ExportRange, unit: String, matches: Int, onChange: (Ex
     }
     if (range.choice == RangeChoice.Between) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
-            RangeDate("From", range.from) { onChange(range.copy(from = it)) }
-            RangeDate("To", range.to) { onChange(range.copy(to = it)) }
+            RangeDate("From", range.from, requestedDate == "From", { requestedDate = null }) { onChange(range.copy(from = it)) }
+            RangeDate("To", range.to, requestedDate == "To", { requestedDate = null }) { onChange(range.copy(to = it)) }
         }
     }
-    val message = when {
-        range.choice == RangeChoice.Between && range.from != null && range.to != null && !range.valid ->
-            "Choose an end date on or after the start date."
-        !range.valid -> null
-        matches == 0 && range.choice != RangeChoice.All -> "No matching " + unit.lowercase() + "."
-        else -> "$unit to Export: $matches"
-    }
-    if (message != null) Text(message, style = AppTheme.textStyles.dialogOptionSubtitle,
-        color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RangeDate(label: String, date: LocalDate?, pick: (LocalDate) -> Unit) {
+private fun RangeDate(label: String, date: LocalDate?, requested: Boolean, clearRequest: () -> Unit, pick: (LocalDate) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    LaunchedEffect(requested) {
+        if (requested) { open = true; clearRequest() }
+    }
     Column {
         Text(label, style = AppTheme.textStyles.controlLabel)
         AppButton(onClick = { open = true }) {

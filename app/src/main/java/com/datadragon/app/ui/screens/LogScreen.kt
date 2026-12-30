@@ -416,12 +416,11 @@ fun LogScreen(
         val exportIds = exportEntries.map { it.id }.toSet()
         val exportNotes = CardSelection.notesFor(notesByEntry, exportIds)
         ExportFormatDialog(
-            partial = exportEntries.size < entries.size,
             thing = "Form",
             onDismiss = { showFormatChooser = false },
             enabled = range.valid && (range.choice == RangeChoice.All || exportEntries.isNotEmpty()),
-            header = {
-                ExportRangeRow(range, "Entries", exportEntries.size) { range = it }
+            header = { attempt ->
+                ExportRangeRow(range, "Entries", attempt) { range = it }
                 // Only meaningful when this log actually has follow-up notes.
                 if (exportNotes.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

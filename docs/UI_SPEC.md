@@ -672,7 +672,7 @@ Every export opens on All within its original scope (including Multiple Selectio
 Forms and Data offer All, Newest, Oldest and Between using Multiple Selection
 timestamps. Between includes both dates with separate From and To pickers.
 Lists, Lucky Lists and the open Daily Task Log offer All, First and Last in
-list order. Count parents with their subitems as one unit and preview total
-rows exported. Numeric choices start blank. Disable formats for an invalid
-or empty custom range. All formats use the chosen subset. Show a replacement
-warning above partial restorable files. See STYLE.md for ExportRangeRow.
+list order. Count parents with their subitems as one unit. Numeric choices
+start blank. Keep formats at normal brightness and direct the user to the
+incomplete range control when needed. All formats use the chosen subset.
+See STYLE.md for the export controls.

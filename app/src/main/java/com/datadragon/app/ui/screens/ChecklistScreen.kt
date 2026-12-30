@@ -462,9 +462,8 @@ fun ChecklistScreen(
     if (showFormatChooser) {
         val matches = range.listRows(items, { it.text }, { it.indent }) { it.copy(indent = 0) }.size
         ExportFormatDialog(
-            partial = matches < items.count { it.text.isNotBlank() },
             enabled = range.valid && (range.choice == RangeChoice.All || matches > 0),
-            header = { ExportRangeRow(range, "Items", matches) { range = it } },
+            header = { attempt -> ExportRangeRow(range, "Items", attempt) { range = it } },
             thing = if (lucky) "Lucky List" else "List",
             onDismiss = { showFormatChooser = false },
             options = listOf(
