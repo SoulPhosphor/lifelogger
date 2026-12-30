@@ -48,6 +48,8 @@ fun AccessibleOutlinedTextField(
 ) {
     val numeric = keyboardOptions.keyboardType == KeyboardType.Number ||
         keyboardOptions.keyboardType == KeyboardType.Decimal ||
+        keyboardOptions.keyboardType == KeyboardType.NumberSigned ||
+        keyboardOptions.keyboardType == KeyboardType.DecimalSigned ||
         keyboardOptions.keyboardType == KeyboardType.NumberPassword
     if (singleLine && numeric) {
         val interactionSource = remember { MutableInteractionSource() }
