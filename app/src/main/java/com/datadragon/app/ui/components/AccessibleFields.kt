@@ -49,7 +49,7 @@ fun AccessibleOutlinedTextField(
     val numeric = keyboardOptions.keyboardType == KeyboardType.Number ||
         keyboardOptions.keyboardType == KeyboardType.Decimal ||
         keyboardOptions.keyboardType == KeyboardType.NumberPassword
-    if (singleLine && numeric && label == null) {
+    if (singleLine && numeric) {
         val interactionSource = remember { MutableInteractionSource() }
         val colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -63,7 +63,7 @@ fun AccessibleOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = modifier.minimumInteractiveComponentSize().semantics {
-                if (value.isEmpty() && !accessibleLabel.isNullOrBlank()) contentDescription = accessibleLabel
+                if (label == null && value.isEmpty() && !accessibleLabel.isNullOrBlank()) contentDescription = accessibleLabel
                 if (isError && accessibleError != null) error(accessibleError)
             },
             readOnly = readOnly,
@@ -82,6 +82,7 @@ fun AccessibleOutlinedTextField(
                     visualTransformation = VisualTransformation.None,
                     interactionSource = interactionSource,
                     isError = isError,
+                    label = label,
                     placeholder = placeholder,
                     trailingIcon = trailingIcon,
                     colors = colors,
